@@ -1,0 +1,20 @@
+# Deploy Whisper Transcribe Service pada host GPU ber-ROCm.
+services:
+  api:
+    build: .
+    image: whisper-transcribe-service:latest
+    container_name: whisper-transcribe
+    env_file: .env
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      - ./hf_cache:/root/.cache/huggingface
+    ipc: host
+    shm_size: "8gb"
+    devices:
+      - "/dev/kfd"
+      - "/dev/dri"
+    group_add:
+      - video
+      - render
+    restart: unless-stopped
